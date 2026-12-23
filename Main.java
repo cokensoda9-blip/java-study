@@ -38,7 +38,7 @@ public class Main {                                                       // 실
         System.out.println(topNames(new ArrayList<>(), 3));               // [] (빈 목록)
     }
 }*/
-
+/*
 import java.util.*;
 
 public class Main {
@@ -61,5 +61,47 @@ public class Main {
 
     public static void main(String[] args) {
         
+    }
+}*/
+
+/*
+표기	이름	n = 1,000일 때 대략	예시
+O(1)	상수	1	배열 인덱스 접근, HashMap.get
+O(log n)로그	10	이진탐색, 균형 잡힌 BST 탐색
+O(n)	선형	1,000	배열 한 번 훑기, BFS
+O(n log n)		10,000	병합 정렬, Arrays.sort
+O(n²)	제곱	1,000,000	이중 for문, 삽입 정렬
+O(2ⁿ)	지수	계산 불가 수준	부분집합 전부 만들기
+*/
+
+import java.util.*;
+
+public class Main {
+    public static boolean pairSum(int[] arr, int target) {
+        if(arr.length == 0) return false; 
+        
+        HashMap<Integer, Integer> s = new HashMap<>();
+        for(int i=0; i<arr.length; i++) {
+            s.put(arr[i], target);
+        }
+        for(int i=0; i<arr.length; i++) {
+            //s.get(arr[i] + )
+        }
+        
+        for(int i=0; i<arr.length; i++) { // 제곱
+            for(int j=0; j<arr.length; j++) {
+                if(j == i) continue;
+                if(arr[i] + arr[j] == target) return true;
+            }
+        }
+
+        return false;
+    }
+    public static void main(String[] args) {
+        System.out.println(pairSum(new int[]{2, 7, 11, 15}, 9));  // 기대: true (2+7)
+        System.out.println(pairSum(new int[]{3, 1, 4}, 8));       // 기대: false (4를 두 번 쓸 수 없음)
+        System.out.println(pairSum(new int[]{4, 4}, 8));          // 기대: true (서로 다른 위치의 4)
+        System.out.println(pairSum(new int[]{5}, 10));            // 기대: false (원소가 하나)
+        System.out.println(pairSum(new int[]{}, 0));              // 기대: false (빈 배열)
     }
 }
