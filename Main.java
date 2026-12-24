@@ -73,24 +73,28 @@ O(n log n)		10,000	병합 정렬, Arrays.sort
 O(n²)	제곱	1,000,000	이중 for문, 삽입 정렬
 O(2ⁿ)	지수	계산 불가 수준	부분집합 전부 만들기
 */
-
+/* 
 import java.util.*;
 
 public class Main {
-    public static boolean pairSum(int[] arr, int target) {
-        if(arr.length == 0) return false; 
+    public static boolean pairSumFast(int[] arr, int target) {
+        if(arr == null || arr.length == 0) return false;
         
-        HashMap<Integer, Integer> s = new HashMap<>();
-        for(int i=0; i<arr.length; i++) {
-            s.put(arr[i], target);
-        }
-        for(int i=0; i<arr.length; i++) {
-            //s.get(arr[i] + )
+        HashSet<Integer> s = new HashSet<>(); // 중복 안들어감
+        for(int x : arr) { //반복문 1개 O1
+            int complement = target - x;
+            if(s.contains(complement)) return true; //hashset 인덱스접근 O1 ? 이러면 n제곱 꼴 아닌지
+            s.add(x);
         }
         
-        for(int i=0; i<arr.length; i++) { // 제곱
-            for(int j=0; j<arr.length; j++) {
-                if(j == i) continue;
+        return false;
+    }
+
+    public static boolean pairSumSlow(int[] arr, int target) {
+        if(arr == null || arr.length == 0) return false;
+        
+        for(int i=0; i<arr.length; i++) { // 제곱(반복문안 반복문)
+            for(int j=i+1; j<arr.length; j++) {
                 if(arr[i] + arr[j] == target) return true;
             }
         }
@@ -98,10 +102,180 @@ public class Main {
         return false;
     }
     public static void main(String[] args) {
-        System.out.println(pairSum(new int[]{2, 7, 11, 15}, 9));  // 기대: true (2+7)
-        System.out.println(pairSum(new int[]{3, 1, 4}, 8));       // 기대: false (4를 두 번 쓸 수 없음)
-        System.out.println(pairSum(new int[]{4, 4}, 8));          // 기대: true (서로 다른 위치의 4)
-        System.out.println(pairSum(new int[]{5}, 10));            // 기대: false (원소가 하나)
-        System.out.println(pairSum(new int[]{}, 0));              // 기대: false (빈 배열)
+        System.out.println(pairSumFast(new int[]{2, 7, 11, 15}, 9));  // 기대: true (2+7)
+        System.out.println(pairSumFast(new int[]{3, 1, 4}, 8));       // 기대: false (4를 두 번 쓸 수 없음)
+        System.out.println(pairSumFast(new int[]{4, 4}, 8));          // 기대: true (서로 다른 위치의 4)
+        System.out.println(pairSumFast(new int[]{5}, 10));            // 기대: false (원소가 하나)
+        System.out.println(pairSumFast(new int[]{}, 0));              // 기대: false (빈 배열)
+
+        System.out.println(pairSumSlow(new int[]{2, 7, 11, 15}, 9));  // 기대: true (2+7)
+        System.out.println(pairSumSlow(new int[]{3, 1, 4}, 8));       // 기대: false (4를 두 번 쓸 수 없음)
+        System.out.println(pairSumSlow(new int[]{4, 4}, 8));          // 기대: true (서로 다른 위치의 4)
+        System.out.println(pairSumSlow(new int[]{5}, 10));            // 기대: false (원소가 하나)
+        System.out.println(pairSumSlow(new int[]{}, 0));              // 기대: false (빈 배열)
+    }
+}*/
+/*
+import java.util.Comparator;
+import java.util.function.*;
+public class Main {
+    public static void main(String[] args) {
+        Function<String, Integer> len = s -> s.length();
+        Function<Integer, Integer> twice = x -> x * 2;
+
+        len.andThen(twice).apply("abc");
+        twice.compose(len).apply("abc");
+
+        Comparator<String> byLenThenAlpha = Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder());
+        Comparator<Tx> byAmountDesc = Comparator.comparingInt(Tx::getAmount).reversed();
+    }
+}*/
+
+/*
+인터페이스	메서드	모양	한 줄 설명	예
+Predicate<T>	boolean test(T t)	T → boolean	조건 검사	w -> w.isEmpty()
+Function<T, R>	R apply(T t)	T → R	변환	w -> w.length()
+Consumer<T>	void accept(T t)	T → (없음)	받아서 쓰기만 함	w -> System.out.println(w)
+Supplier<T>	T get()	(없음) → T	만들어서 줌	() -> new ArrayList<>()
+
+종류	메서드 참조	같은 뜻의 람다
+① static 메서드	Integer::parseInt	s -> Integer.parseInt(s)
+② 특정 객체의 메서드	System.out::println	x -> System.out.println(x)
+③ 받은 객체 자신의 메서드	String::length	s -> s.length()
+④ 생성자	ArrayList::new	() -> new ArrayList<>()
+*/
+/*
+import java.util.*;
+import java.util.function.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> names = new ArrayList<>(List.of("kim", "lee", "park"));
+
+        Predicate<String> shortName = s -> s.length() <= 3;
+        System.out.println(shortName.test("kim"));
+        System.out.println(shortName.negate().test("kim"));
+
+        Function<String, String> upper = String::toUpperCase;
+        Function<String, String> tag = s -> "<" + s + ">";
+        System.out.println(upper.andThen(tag).apply("kim"));
+        System.out.println(upper.compose(tag).apply("kim"));
+
+        Consumer<String> printer = System.out::println;
+
+        names.forEach(printer);
+
+        Supplier<List<String>> maker = ArrayList::new;
+
+        List<String> fresh = maker.get();
+        System.out.println(fresh.isEmpty());
+        names.removeIf(shortName);
+        System.out.println(names);
+    }
+}*/
+/*
+import java.util.*;
+import java.util.function.*;
+
+public class Main {
+    static int countIf(List<String> words, Predicate<String> rule) {
+        if(rule == null || words == null)
+            throw new IllegalArgumentException("argument is null");
+        
+        int count = 0;
+        for (String word : words) {
+            if(rule.test(word)) count++;
+        }
+        return count;
+    }
+    public static void main(String[] args) {
+        List<String> words = Arrays.asList("apple", "", "avocado", null, "kiwi", " ", "ant", "banana");
+        Predicate<String> notNull = Objects::nonNull;                        // 예시: static 메서드 참조 (null이 아니면 true)
+        Predicate<String> isBlankRef = String::isBlank;    // TODO: 공백만 있거나 비었는지 (메서드 참조로)
+        Predicate<String> startsWithA = s -> s.toLowerCase().startsWith("a");   // TODO: 대소문자 상관없이 "a"로 시작
+        Predicate<String> isLong = s -> s.length() >= 5;        // TODO: 길이 5 이상
+
+        System.out.println(countIf(words, notNull.and(startsWithA)));                 // 3  (apple, Avocado, ant)
+        System.out.println(countIf(words, notNull.and(isLong)));                      // 3  (apple, Avocado, banana)
+        System.out.println(countIf(words, notNull.and(startsWithA).and(isLong)));     // 2  (apple, Avocado)
+        System.out.println(countIf(words, notNull.and(startsWithA.or(isLong))));      // 4  (apple, Avocado, ant, banana)
+        System.out.println(countIf(words, notNull.and(isBlankRef.negate())));         // 5  (null, "", 공백 제외)
+        System.out.println(countIf(words, notNull.negate()));                         // 1  (null 하나)
+        System.out.println(countIf(new ArrayList<>(), notNull));                      // 0  (빈 목록)
+
+        try {                                                                        // 순서를 바꾸면?
+            countIf(words, startsWithA.and(notNull));                                // 검사 순서가 거꾸로
+        } catch (NullPointerException e) {                                          // null이 startsWithA에 먼저 들어감
+            System.out.println("Error: null reached startsWithA");                   // Error: null reached startsWithA
+        }
+        try {                                                                        // 예외 확인
+            countIf(words, null);                                                    // 규칙이 null
+        } catch (IllegalArgumentException e) {                                      // 잡으면
+            System.out.println("Error: " + e.getMessage());                         // Error: argument is null
+        }
+    }
+}*/
+
+import java.util.*;                                                          // List, ArrayList, Arrays, Comparator 사용
+import java.util.function.*;                                                 // Function 사용
+
+class Tx {                                                                // 거래 클래스
+    private final String name;                                            // 거래 이름
+    private final int amount;                                             // 금액 (입금은 양수, 출금은 음수)
+
+    Tx(String name, int amount) { this.name = name; this.amount = amount; } // 생성자
+    String getName() { return name; }                                     // 이름 반환
+    int getAmount() { return amount; }                                    // 금액 반환
+}
+
+public class Main {                                                          // 실행용 클래스
+    static <T, R> List<R> mapAll(List<T> list, Function<T, R> f) {
+        if(list == null || f == null)
+            throw new IllegalArgumentException("Argument is null");
+        
+        List<R> result = new ArrayList<>();
+        for(T t : list) {
+            if(t == null) result.add(null);
+            result.add(R.apply(t));
+        }
+
+        return result;
+    }
+
+    public static void main(String[] args) {                                 // 프로그램 시작점
+        // --- (a) mapAll ---
+        System.out.println(mapAll(Arrays.asList("apple", "", null, "ant"), String::length)); // [5, 0, null, 3]
+        System.out.println(mapAll(List.of("1", "20", "300"), Integer::parseInt));           // [1, 20, 300]
+
+        Function<String, Integer> len = String::length;                       // 문자열 → 길이
+        Function<Integer, Integer> twice = x -> x * 2;                        // 숫자 → 두 배
+        System.out.println(mapAll(List.of("ab", "cde"), len.andThen(twice)));  // [4, 6]
+        System.out.println(mapAll(new ArrayList<String>(), len));             // [] (빈 목록)
+
+        try {                                                                 // 변환 중 예외는?
+            mapAll(List.of("12", "3x"), Integer::parseInt);                   // "3x"는 숫자가 아님
+        } catch (NumberFormatException e) {                                  // parseInt가 던진 예외가 그대로 올라옴
+            System.out.println("Error: not a number");                        // Error: not a number
+        }
+        try {                                                                 // 예외 확인
+            mapAll(List.of("a"), null);                                       // 변환 함수가 null
+        } catch (IllegalArgumentException e) {                               // 잡으면
+            System.out.println("Error: " + e.getMessage());                  // Error: argument is null
+        }
+
+        // --- (b) Comparator 조합 ---
+        Comparator<String> byLenThenAlpha = null;  // TODO: 길이 오름차순, 같으면 사전순
+        List<String> ws = new ArrayList<>(List.of("banana", "kiwi", "apple", "fig", "plum")); // 바꿀 수 있는 리스트
+        ws.sort(byLenThenAlpha);                                              // 정렬
+        System.out.println(ws);                                               // [fig, kiwi, plum, apple, banana]
+
+        Comparator<Tx> byAmountDesc = null;        // TODO: 금액 내림차순
+        List<Tx> txs = new ArrayList<>(List.of(                               // 아주 큰 금액이 섞인 거래
+            new Tx("coffee", -5_000),                                         // 출금
+            new Tx("salary", 2_000_000_000),                                  // 아주 큰 입금
+            new Tx("rent", -500_000_000),                                     // 아주 큰 출금
+            new Tx("bonus", 300_000)));                                       // 입금
+        txs.sort(byAmountDesc);                                               // 정렬
+        System.out.println(mapAll(txs, Tx::getName));                         // [salary, bonus, coffee, rent] (방금 만든 mapAll 재사용)
     }
 }
