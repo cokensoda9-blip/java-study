@@ -215,7 +215,7 @@ public class Main {
         }
     }
 }*/
-
+/*
 import java.util.*;                                                          // List, ArrayList, Arrays, Comparator 사용
 import java.util.function.*;                                                 // Function 사용
 
@@ -235,8 +235,11 @@ public class Main {                                                          // 
         
         List<R> result = new ArrayList<>();
         for(T t : list) {
-            if(t == null) result.add(null);
-            result.add(R.apply(t));
+            if(t == null) {
+                result.add(null);
+                continue;
+            }
+            result.add(f.apply(t));
         }
 
         return result;
@@ -264,12 +267,12 @@ public class Main {                                                          // 
         }
 
         // --- (b) Comparator 조합 ---
-        Comparator<String> byLenThenAlpha = null;  // TODO: 길이 오름차순, 같으면 사전순
+        Comparator<String> byLenThenAlpha = Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder());  // TODO: 길이 오름차순, 같으면 사전순
         List<String> ws = new ArrayList<>(List.of("banana", "kiwi", "apple", "fig", "plum")); // 바꿀 수 있는 리스트
         ws.sort(byLenThenAlpha);                                              // 정렬
         System.out.println(ws);                                               // [fig, kiwi, plum, apple, banana]
 
-        Comparator<Tx> byAmountDesc = null;        // TODO: 금액 내림차순
+        Comparator<Tx> byAmountDesc = Comparator.comparingInt(Tx::getAmount).reversed();        // TODO: 금액 내림차순
         List<Tx> txs = new ArrayList<>(List.of(                               // 아주 큰 금액이 섞인 거래
             new Tx("coffee", -5_000),                                         // 출금
             new Tx("salary", 2_000_000_000),                                  // 아주 큰 입금
@@ -277,5 +280,48 @@ public class Main {                                                          // 
             new Tx("bonus", 300_000)));                                       // 입금
         txs.sort(byAmountDesc);                                               // 정렬
         System.out.println(mapAll(txs, Tx::getName));                         // [salary, bonus, coffee, rent] (방금 만든 mapAll 재사용)
+    }
+}*/
+
+import java.util.*;                                                         // List, ArrayList 사용
+import java.util.function.*;                                                // Predicate, Function 사용
+
+class Member {                                                              // 회원 클래스
+    private final String name;                                              // 이름
+    private final int lastLoginDays;                                        // 마지막 로그인 후 지난 일수
+
+    Member(String name, int lastLoginDays) { this.name = name; this.lastLoginDays = lastLoginDays; } // 생성자
+    String getName() { return name; }                                       // 이름 반환
+    int getLastLoginDays() { return lastLoginDays; }                        // 일수 반환
+}
+
+public class Main {                                                         // 실행용 클래스
+    static int cleanUp(List<Member> members) {                              // AI가 짠 코드
+        Predicate<Member> dormant = m -> m.getLastLoginDays() > 365;        // 휴면 조건
+        int before = members.size();                                        // 제거 전 인원
+        members.removeIf(dormant.negate());                                 // 휴면 회원 제거
+        Function<String, String> upper = String::toUpperCase;               // 대문자로
+        Function<String, String> vip = s -> "vip-" + s;                     // 접두어 붙이기
+        members.forEach(m -> System.out.println(upper.compose(vip).apply(m.getName()))); // 남은 회원 출력
+        return before - members.size();                                     // 제거한 수
+    }
+
+    public static void main(String[] args) {                                // 프로그램 시작점
+        List<Member> ms = new ArrayList<>(List.of(                          // 바꿀 수 있는 리스트
+            new Member("kim", 10),                                          // 활동 회원
+            new Member("lee", 365),                                         // 딱 365일: 휴면이어야 함
+            new Member("park", 400),                                        // 휴면
+            new Member("choi", 0)));                                        // 오늘 로그인
+        System.out.println(cleanUp(ms));                                    // 기대: vip-KIM, vip-CHOI 출력 후 2
+        System.out.println(ms.size());                                      // 기대: 2
+
+        System.out.println(cleanUp(new ArrayList<>()));                     // 기대: 출력 없이 0 (빈 목록)
+        System.out.println(cleanUp(new ArrayList<>(List.of(new Member("solo", 365))))); // 기대: 출력 없이 1 (전원 휴면)
+
+        try {                                                               // 바꿀 수 없는 리스트
+            cleanUp(List.of(new Member("x", 500)));                         // removeIf가 거절해야 함
+        } catch (UnsupportedOperationException e) {                         // 잡으면
+            System.out.println("Error: immutable list");                    // Error: immutable list
+        }
     }
 }
