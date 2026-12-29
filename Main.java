@@ -295,17 +295,33 @@ public class Main {                                                          // 
 최종	anyMatch / allMatch / noneMatch	하나라도 / 전부 / 하나도	Predicate
 최종	collect(Collectors.joining(", "))	문자열로 이어 붙이기
 */
-
+/*
 public class Main {
     public static void insertionSort(int[] arr) {
         for(int i=1; i<arr.length; i++) { // key 선정
             int key = arr[i];
-            int j = i;
-            while(j>=0 && arr[j]>key) {
+            int j = i-1;
+            while (j>=0 && arr[j] > key) {
                 arr[j+1] = arr[j];
                 j--;
             }
+            arr[j+1] = key;
         }
+    }
+
+    public static int insertionSortCount(int[] arr) {
+        int shift = 0;
+        for(int i=1; i<arr.length; i++) {
+            int key = arr[i];
+            int j = i-1;
+            while (j>=0 && arr[j] > key) {
+                arr[j+1] = arr[j];
+                shift++;
+                j--;
+            }
+            arr[j+1] = key;
+        }
+        return shift;
     }
     public static void main(String[] args) {
         int[][] tests = {
@@ -320,6 +336,107 @@ public class Main {
         for (int[] t : tests) {                                   // 테스트 배열을 하나씩
             insertionSort(t);                                     // 제자리 정렬
             System.out.println(java.util.Arrays.toString(t));     // 정렬 결과 출력
+        }
+    }
+}*/
+/*
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> words = List.of("abc", "qwe", "ert");
+        List<String> result = words.stream().filter(w -> w.length()>=5).map(String::toUpperCase).toList();
+
+        for(String s : result) {
+            System.out.println(s);
+        }
+    }
+}*/
+/*
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> words = Arrays.asList("pear", null, "apple", "fig", "bannana", "apple");
+        List<String> clean = words.stream()
+            .filter(Objects::nonNull)
+            .distinct()
+            .sorted()
+            .toList();
+        System.out.println(clean);
+        System.out.println(words.get(0));
+
+        long longCount = words.stream()
+            .filter(Objects::nonNull)
+            .filter(w -> w.length() >= 5)
+            .count();
+        System.out.println(longCount);
+
+        double avg = words.stream()
+            .filter(Objects::nonNull)
+            .mapToInt(String::length)
+            .average()
+            .orElse(0.0);
+        System.out.printf("%.2f%n", avg);
+
+        String joined = clean.stream()
+            .map(String::toUpperCase)
+            .collect(Collectors.joining(", "));
+        System.out.println(joined);
+
+        System.out.println(clean.stream().anyMatch(w -> w.startsWith("b")));
+    }
+}*/
+
+import java.util.*;                                                     // List, ArrayList, Arrays, Comparator 사용
+
+class Tx {                                                                // 거래 클래스
+    private final String name;                                            // 거래 이름
+    private final int amount;                                             // 금액 (입금은 양수, 출금은 음수)
+
+    Tx(String name, int amount) { this.name = name; this.amount = amount; } // 생성자
+    String getName() { return name; }                                     // 이름 반환
+    int getAmount() { return amount; }                                    // 금액 반환
+}
+
+public class Main {                                                     // 실행용 클래스
+    static List<String> topNames(List<Tx> txs, int n) {
+        if(txs == null) throw new IllegalArgumentException("txs is null");
+        if(n < 0) throw new IllegalArgumentException("n is negative");
+        
+        List<String> result = txs.stream()
+            .filter
+    }
+
+    public static void main(String[] args) {                            // 프로그램 시작점
+        List<Tx> txs = new ArrayList<>(List.of(                         // 원래 순서: coffee, salary, rent, bonus
+            new Tx("coffee", -5_000),                                   // 출금
+            new Tx("salary", 2_000_000_000),                            // 아주 큰 입금
+            new Tx("rent", -500_000_000),                               // 아주 큰 출금
+            new Tx("bonus", 300_000)));                                 // 입금
+
+        System.out.println(topNames(txs, 2));                           // [salary, bonus]
+        System.out.println(txs.get(0).getName());                       // coffee (원본은 안 바뀜)
+        System.out.println(topNames(txs, 10));                          // [salary, bonus, coffee, rent]
+        System.out.println(topNames(txs, 0));                           // []
+        System.out.println(topNames(List.of(), 3));                     // [] (빈 목록, 바꿀 수 없는 리스트여도 됨)
+        System.out.println(topNames(Arrays.asList(new Tx("a", 1), null, new Tx("b", 5)), 5)); // [b, a] (null 무시)
+
+        try {                                                           // 음수 n
+            topNames(txs, -1);                                          // 잘못된 개수
+        } catch (IllegalArgumentException e) {                         // 잡으면
+            System.out.println("Error: " + e.getMessage());            // Error: n is negative
+        }
+        try {                                                           // null 목록
+            topNames(null, 1);                                          // 목록이 없음
+        } catch (IllegalArgumentException e) {                         // 잡으면
+            System.out.println("Error: " + e.getMessage());            // Error: txs is null
+        }
+        try {                                                           // 결과를 바꾸려 하면?
+            topNames(txs, 2).add("x");                                  // toList() 결과에 추가 시도
+        } catch (UnsupportedOperationException e) {                     // 규칙 ③
+            System.out.println("Error: immutable result");             // Error: immutable result
         }
     }
 }
