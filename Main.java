@@ -388,7 +388,7 @@ public class Main {
         System.out.println(clean.stream().anyMatch(w -> w.startsWith("b")));
     }
 }*/
-
+/*
 import java.util.*;                                                     // List, ArrayList, Arrays, Comparator 사용
 
 class Tx {                                                                // 거래 클래스
@@ -404,9 +404,15 @@ public class Main {                                                     // 실�
     static List<String> topNames(List<Tx> txs, int n) {
         if(txs == null) throw new IllegalArgumentException("txs is null");
         if(n < 0) throw new IllegalArgumentException("n is negative");
-        
+
         List<String> result = txs.stream()
-            .filter
+            .filter(Objects::nonNull)
+            .sorted(Comparator.comparingInt(Tx::getAmount).reversed())
+            .limit(n)
+            .map(Tx::getName)
+            .toList();
+        
+        return result;
     }
 
     public static void main(String[] args) {                            // 프로그램 시작점
@@ -437,6 +443,34 @@ public class Main {                                                     // 실�
             topNames(txs, 2).add("x");                                  // toList() 결과에 추가 시도
         } catch (UnsupportedOperationException e) {                     // 규칙 ③
             System.out.println("Error: immutable result");             // Error: immutable result
+        }
+    }
+}*/
+
+import java.util.*;                                                     // List, ArrayList, Arrays 사용
+
+public class Main {                                                     // 실행용 클래스
+    static long countLong(List<String> words)
+
+    public static void main(String[] args) {                            // 프로그램 시작점
+        List<String> words = Arrays.asList("apple", null, "Banana", "  ", "apple", "kiwi", "APPLE", "fig", " fig "); // null, 공백, 대소문자 중복, 앞뒤 공백 섞임
+
+        System.out.println(countLong(words, 5));                        // 4  (apple, Banana, apple, APPLE)
+        System.out.printf("%.2f%n", averageLength(words));              // 4.43  (31 / 7)
+        System.out.println(uniqueUpper(words));                         // [APPLE, BANANA, FIG, KIWI]
+
+        List<String> empty = new ArrayList<>();                         // 빈 목록
+        System.out.println(countLong(empty, 1));                        // 0
+        System.out.printf("%.2f%n", averageLength(empty));              // 0.00 (셀 단어 없음)
+        System.out.println(uniqueUpper(empty));                         // []
+
+        List<String> junk = Arrays.asList(null, "   ", "");             // 셀 수 있는 단어가 하나도 없음
+        System.out.printf("%.2f%n", averageLength(junk));               // 0.00
+
+        try {                                                           // null 목록
+            uniqueUpper(null);                                          // 목록이 없음
+        } catch (IllegalArgumentException e) {                         // 잡으면
+            System.out.println("Error: " + e.getMessage());            // Error: words is null
         }
     }
 }

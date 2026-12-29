@@ -1,5 +1,6 @@
-*.
+# 프로젝트 안에 넣어 둔 JDK 폴더(약 387MB)는 GitHub에 올리지 않음
+oracleJdk-27/
+# 컴파일하면 생기는 .class 파일은 올리지 않음
+*.class
+# VS Code Java 확장이 만드는 빌드 결과 폴더는 올리지 않음
 bin/
-.idea/
-jdk*/
-oracleJdk*/
