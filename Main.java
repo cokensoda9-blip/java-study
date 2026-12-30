@@ -446,16 +446,54 @@ public class Main {                                                     // 실�
         }
     }
 }*/
-
+/*
 import java.util.*;                                                     // List, ArrayList, Arrays 사용
 
 public class Main {                                                     // 실행용 클래스
-    static long countLong(List<String> words)
+    static List<String> cleaned(List<String> words) {
+        if(words == null) throw new IllegalArgumentException("words is null");
+
+        List<String> result = words.stream()
+            .filter(Objects::nonNull)
+            .map(String::trim)
+            .filter(w -> !w.isBlank())
+            .toList();
+
+        return result;
+    }
+    
+    static long countLong(List<String> words, int minLen) {
+        if(minLen < 0) throw new IllegalArgumentException("minLen is negative");
+        
+        long result = cleaned(words).stream()
+            .filter(w -> w.length() >= minLen)
+            .count();
+        
+        return result;
+    }
+
+    static double averageLength(List<String> words) {
+        double result = cleaned(words).stream()
+            .mapToInt(String::length)
+            .average().orElse(0.0);
+
+        return result;
+    }
+
+    static List<String> uniqueUpper(List<String> words) {
+        List<String> result = cleaned(words).stream()
+            .map(String::toUpperCase)
+            .distinct()
+            .sorted()
+            .toList();
+
+        return result;
+    }
 
     public static void main(String[] args) {                            // 프로그램 시작점
         List<String> words = Arrays.asList("apple", null, "Banana", "  ", "apple", "kiwi", "APPLE", "fig", " fig "); // null, 공백, 대소문자 중복, 앞뒤 공백 섞임
 
-        System.out.println(countLong(words, 5));                        // 4  (apple, Banana, apple, APPLE)
+        System.out.println(countLong(words, 0));                        // 4  (apple, Banana, apple, APPLE)
         System.out.printf("%.2f%n", averageLength(words));              // 4.43  (31 / 7)
         System.out.println(uniqueUpper(words));                         // [APPLE, BANANA, FIG, KIWI]
 
@@ -471,6 +509,126 @@ public class Main {                                                     // 실�
             uniqueUpper(null);                                          // 목록이 없음
         } catch (IllegalArgumentException e) {                         // 잡으면
             System.out.println("Error: " + e.getMessage());            // Error: words is null
+        }
+    }
+}*/
+
+/*
+메서드	값이 있으면	비어 있으면
+orElse(기본값)	값	기본값
+orElseGet(() -> 기본값)	값	람다를 그때 실행한 결과
+orElseThrow()	값	NoSuchElementException
+orElseThrow(() -> new 예외(...))	값	내가 정한 예외
+ifPresent(값 -> ...)	람다 실행	아무것도 안 함
+isPresent() / isEmpty()	true / false	false / true
+get()	값	NoSuchElementException ("No value present") 쓰지마
+*/
+/*
+import java.util.*;
+
+public class Main {
+    static Optional<String> findCity(Map<String, String> cities, String name) {
+        return Optional.ofNullable(cities.get(name));
+    }
+    public static void main(String[] args) {
+        Map<String, String> cities = new HashMap<>();
+        cities.put("kim", "Seoul");
+        cities.put("lee", "Busan");
+
+        System.out.println(findCity(cities, "kim").orElse("unknown"));
+        System.out.println(findCity(cities, "park").orElse("unknown"));
+
+        System.out.println(findCity(cities, "lee")
+            .map(String::toUpperCase)
+            .orElse("unknown"));
+
+        System.out.println(findCity(cities, "kim")
+            .filter(c -> c.startsWith("B"))
+            .isPresent());
+
+        findCity(cities, "lee").ifPresent(c -> System.out.println("Found: " + c));
+        findCity(cities, "park").ifPresent(c -> System.out.println("Found: " + c));
+
+        List<Integer> scores = List.of(70, 95, 88);
+        int best = scores.stream().max(Integer::compare).orElse(0);
+        System.out.println(best);
+    }
+}*/
+
+import java.util.*;
+
+class Member {                                                          // 회원 클래스 (그대로 사용)
+    private final String id;                                            // 회원 id
+    private final String name;                                          // 이름
+    private final String email;                                         // 이메일 (없으면 null)
+
+    Member(String id, String name, String email) {                      // 생성자
+        this.id = id; this.name = name; this.email = email;             // 필드 저장
+    }
+    String getId() { return id; }                                       // id 반환
+    String getName() { return name; }                                   // 이름 반환
+    Optional<String> getEmail() { return Optional.ofNullable(email); }  // 이메일은 없을 수 있으니 Optional로 반환
+}
+
+class Registry {
+    public boolean register(Member m) {
+        if(m == null) throw new IllegalArgumentException("Member is null");
+    }
+
+    public Optional<Member> findById(String id) {
+
+    }
+
+    public String nameOrUnknown(String id) {
+
+    }
+
+    public Member getOrThrow(String id) {
+
+    }
+
+    public String emailDomain(String id) {
+
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Registry r = new Registry();                                    // 빈 명부
+        System.out.println(r.register(new Member("m1", "Kim", "kim@school.ac.kr"))); // true
+        System.out.println(r.register(new Member("m2", "Lee", null)));  // true (이메일 없음)
+        System.out.println(r.register(new Member("m3", "Park", "park-at-mail"))); // true (@ 없는 이메일)
+        System.out.println(r.register(new Member("m1", "Dup", "d@x.com"))); // false (중복 id)
+        System.out.println(r.register(null));                           // false (null 회원)
+
+        System.out.println(r.findById("m1").isPresent());               // true
+        System.out.println(r.findById("x").isPresent());                // false
+        System.out.println(r.findById(null).isPresent());               // false (예외 없이)
+
+        System.out.println(r.nameOrUnknown("m1"));                      // Kim
+        System.out.println(r.nameOrUnknown("x"));                       // unknown
+
+        System.out.println(r.emailDomain("m1"));                        // school.ac.kr
+        System.out.println(r.emailDomain("m2"));                        // none (이메일 없음)
+        System.out.println(r.emailDomain("m3"));                        // none (@ 없음)
+        System.out.println(r.emailDomain("x"));                         // none (회원 없음)
+
+        System.out.println(r.getOrThrow("m2").getName());               // Lee
+        try {                                                           // 없는 회원
+            r.getOrThrow("x");                                          // 예외가 나야 함
+        } catch (NoSuchElementException e) {                           // 잡으면
+            System.out.println("Error: " + e.getMessage());            // Error: no member: x
+        }
+
+        try {                                                           // 흔한 실수 1: 빈 상자에서 get()
+            r.findById("x").get();                                      // 비어 있는데 꺼냄
+        } catch (NoSuchElementException e) {                           // 잡으면
+            System.out.println("Error: " + e.getMessage());            // Error: No value present
+        }
+        try {                                                           // 흔한 실수 2: of에 null
+            Optional.of(r.findById("x").map(Member::getName).orElse(null)); // orElse(null)로 꺼낸 null을 of에 넣음
+        } catch (NullPointerException e) {                              // of는 null을 거절
+            System.out.println("Error: Optional.of(null)");             // Error: Optional.of(null)
         }
     }
 }
