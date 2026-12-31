@@ -554,7 +554,7 @@ public class Main {
         System.out.println(best);
     }
 }*/
-
+/*
 import java.util.*;
 
 class Member {                                                          // 회원 클래스 (그대로 사용)
@@ -571,24 +571,33 @@ class Member {                                                          // 회�
 }
 
 class Registry {
-    public boolean register(Member m) {
-        if(m == null) throw new IllegalArgumentException("Member is null");
-    }
+    private final Map<String, Member> members = new HashMap<>();
 
     public Optional<Member> findById(String id) {
+        return Optional.ofNullable(members.get(id));
+    }
 
+    public boolean register(Member m) {
+        if(m == null || members.containsKey(m.getId())) return false;
+    
+        members.put(m.getId(), m);
+        return true;
     }
 
     public String nameOrUnknown(String id) {
-
+        return findById(id).map(Member::getName).orElse("unknown");
     }
 
     public Member getOrThrow(String id) {
-
+        return findById(id).orElseThrow(() -> new NoSuchElementException("No member: " + id));
     }
 
     public String emailDomain(String id) {
-
+        return findById(id)
+                .flatMap(Member::getEmail)
+                .filter(w -> w.contains("@"))
+                .map(w -> w.substring(w.indexOf("@") + 1))
+                .orElse("none");
     }
 }
 
@@ -629,6 +638,47 @@ public class Main {
             Optional.of(r.findById("x").map(Member::getName).orElse(null)); // orElse(null)로 꺼낸 null을 of에 넣음
         } catch (NullPointerException e) {                              // of는 null을 거절
             System.out.println("Error: Optional.of(null)");             // Error: Optional.of(null)
+        }
+    }
+}*/
+
+import java.util.*;
+
+class Tx {                                                                // 거래 클래스
+    private final String name;                                            // 거래 이름
+    private final int amount;                                             // 금액 (입금은 양수, 출금은 음수)
+
+    Tx(String name, int amount) { this.name = name; this.amount = amount; } // 생성자
+    String getName() { return name; }                                     // 이름 반환
+    int getAmount() { return amount; }                                    // 금액 반환
+}
+
+public class Main {
+    public static Optional<Tx> largestExpense(List<Tx> txs) {
+        if(txs == null) throw new IllegalArgumentException("txs is null");
+
+        Optional<Tx> result = txs.stream()
+                .filter(Objects::nonNull)
+                .filter(w -> w.getAmount() < 0)
+                .min(Comparator.comparingInt(Tx::getAmount));
+
+        return result;
+    }
+    public static void main(String[] args) {
+        List<Tx> txs = new ArrayList<>(Arrays.asList(                             // null이 섞인 거래 목록
+            new Tx("coffee", -5_000),                                             // 작은 지출
+            null,                                                                 // 무시해야 함
+            new Tx("salary", 2_000_000_000),                                      // 입금 (지출 아님)
+            new Tx("rent", -500_000_000),                                         // 가장 큰 지출
+            new Tx("bonus", 300_000)));                                           // 입금
+        System.out.println(largestExpense(txs).map(Tx::getName).orElse("no expense"));          // rent
+        System.out.println(largestExpense(List.of(new Tx("gift", 1000))).map(Tx::getName).orElse("no expense")); // no expense (입금만 있음)
+        System.out.println(largestExpense(List.of()).isPresent());                // false (빈 목록)
+        System.out.println(largestExpense(List.of(new Tx("zero", 0))).isPresent()); // false (0원은 지출이 아님)
+        try {                                                                     // null 목록
+            largestExpense(null);                                                 // 목록이 없음
+        } catch (IllegalArgumentException e) {                                   // 잡으면
+            System.out.println("Error: " + e.getMessage());                      // Error: txs is null
         }
     }
 }
