@@ -641,7 +641,7 @@ public class Main {
         }
     }
 }*/
-
+/*
 import java.util.*;
 
 class Tx {                                                                // 거래 클래스
@@ -679,6 +679,205 @@ public class Main {
             largestExpense(null);                                                 // 목록이 없음
         } catch (IllegalArgumentException e) {                                   // 잡으면
             System.out.println("Error: " + e.getMessage());                      // Error: txs is null
+        }
+    }
+}*/
+/*
+import java.util.*;
+
+class Member {                                                          // 회원 클래스 (그대로 사용)
+    private final String id;                                            // 회원 id
+    private final String name;                                          // 이름
+    private final String email;                                         // 이메일 (없으면 null)
+
+    Member(String id, String name, String email) {                      // 생성자
+        this.id = id; this.name = name; this.email = email;             // 필드 저장
+    }
+    String getId() { return id; }                                       // id 반환
+    String getName() { return name; }                                   // 이름 반환
+    Optional<String> getEmail() { return Optional.ofNullable(email); }  // 이메일은 없을 수 있으니 Optional로 반환
+}
+
+public class Main {
+    public static String findEmail(Map<String, Member> members, String id) {
+        if(members == null) throw new IllegalArgumentException("ms is null");
+
+        Optional<Member> m = Optional.ofNullable(members.get(id));
+
+
+        return m.flatMap(Member::getEmail).orElse("none"); //마지막
+    }
+    public static void main(String[] args) {
+        Map<String, Member> ms = new HashMap<>();                              // 회원 저장소
+        ms.put("m1", new Member("m1", "Kim", "kim@school.ac.kr"));             // 이메일 있음
+        ms.put("m2", new Member("m2", "Lee", null));                           // 이메일 없음
+        System.out.println(findEmail(ms, "m1"));                               // 기대: kim@school.ac.kr
+        System.out.println(findEmail(ms, "m2"));                               // 기대: none
+        System.out.println(findEmail(ms, "x"));                                // 기대: none
+    }
+}*/
+/*
+import java.util.*;
+
+record Point(int x, int y) {
+    Point {
+        if(x < 0 || y < 0) throw new IllegalArgumentException("negative");
+    }
+    double distanceToOrigin() {
+        return Math.sqrt(x*x + y*y);
+    }
+    static Point origin() { return new Point(0, 0); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        var a = new Point(3, 4);
+        var b = new Point(3, 4);
+        System.out.println(a);
+        System.out.println(a.x() + ", " + a.y());
+        System.out.println(a.equals(b));
+        System.out.println(a==b);
+        Set<Point> set = new HashSet<>();
+        set.add(a);
+        set.add(b);
+        System.out.println(set.size());
+        System.out.println(a.distanceToOrigin());
+        System.out.println(Point.origin());
+        try {
+            new Point(-1, 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}*/
+/*
+import java.util.*;                                                  // List, Set, HashSet 사용
+
+record Tx(String name, int amount) {
+    Tx {
+        if(name == null || name.isBlank())
+            throw new IllegalArgumentException("name is blank");
+        name = name.trim();
+    }
+    
+    public boolean isExpense() {
+        return amount < 0;
+    }
+
+    static Tx expense(String name, int amount) {
+        if(amount <= 0) throw new IllegalArgumentException("amount must be positive");
+        return new Tx(name, -amount);
+    }
+}
+
+public class Main {                                                  // 실행용 클래스
+    public static void main(String[] args) {                         // 프로그램 시작점
+        Tx a = new Tx("coffee", -5000);                              // 일반 생성
+        Tx b = new Tx("  coffee ", -5000);                           // 앞뒤 공백이 있는 이름
+        System.out.println(a);                                       // Tx[name=coffee, amount=-5000]
+        System.out.println(b.name());                                // coffee (trim 됨)
+        System.out.println(a.equals(b));                             // true (trim 후 같으니까)
+        System.out.println(a == b);                                  // false
+
+        Set<Tx> set = new HashSet<>();                               // 해시셋
+        set.add(a);                                                  // a 추가
+        set.add(b);                                                  // 같은 거래 b 추가
+        System.out.println(set.size());                              // 1
+
+        System.out.println(a.isExpense());                           // true
+        System.out.println(new Tx("salary", 100).isExpense());       // false
+        System.out.println(new Tx("zero", 0).isExpense());           // false (0은 지출 아님)
+        System.out.println(Tx.expense("rent", 500));                 // Tx[name=rent, amount=-500]
+
+        try {                                                        // null 이름
+            new Tx(null, 1);                                         // 이름이 없음
+        } catch (IllegalArgumentException e) {                      // NPE가 아니라 이 예외여야 함
+            System.out.println("Error: " + e.getMessage());         // Error: name is blank
+        }
+        try {                                                        // 공백 이름
+            new Tx("   ", 1);                                        // 공백뿐
+        } catch (IllegalArgumentException e) {                      // 잡으면
+            System.out.println("Error: " + e.getMessage());         // Error: name is blank
+        }
+        try {                                                        // 0원 지출
+            Tx.expense("x", 0);                                      // 0은 양수가 아님
+        } catch (IllegalArgumentException e) {                      // 잡으면
+            System.out.println("Error: " + e.getMessage());         // Error: amount must be positive
+        }
+        try {                                                        // 음수로 지출 생성
+            Tx.expense("x", -3);                                     // 이미 음수
+        } catch (IllegalArgumentException e) {                      // 잡으면
+            System.out.println("Error: " + e.getMessage());         // Error: amount must be positive
+        }
+    }
+}*/
+
+import java.util.*;                                                  // List, ArrayList, Arrays 사용
+
+record Order(String customer, List<String> items) {
+    Order {
+        if(customer == null || customer.isBlank())
+            throw new IllegalArgumentException("customer is null");
+        if(items == null)
+            throw new IllegalArgumentException("null item");
+
+        Optional.ofNullable(items);
+
+        items = List.copyOf(items);
+    }
+
+    public int count() {
+        return items.size();
+    }
+
+    public Order add(String item) {
+        if(item == null)
+            throw new IllegalArgumentException("null item");
+        
+        var it = new ArrayList<>(items);
+        it.add(item);
+        return new Order(customer, it);
+    }
+}
+
+public class Main {                                                  // 실행용 클래스
+    public static void main(String[] args) {                         // 프로그램 시작점
+        List<String> src = new ArrayList<>(List.of("pen", "note"));  // 바꿀 수 있는 원본 리스트
+        Order o = new Order("kim", src);                             // 주문 생성
+        src.add("hacked");                                           // 바깥에서 원본을 바꿔도
+        System.out.println(o.items());                               // [pen, note] (방어적 복사 덕분)
+        System.out.println(o.count());                               // 2
+
+        try {                                                        // 꺼낸 리스트를 바꾸려 하면?
+            o.items().add("x");                                      // record 안쪽 리스트에 추가 시도
+        } catch (UnsupportedOperationException e) {                  // 바꿀 수 없어야 함
+            System.out.println("Error: items are read-only");        // Error: items are read-only
+        }
+
+        Order o2 = o.add("ink");                                     // 물건 추가 → 새 주문
+        System.out.println(o.items());                               // [pen, note] (원본 그대로)
+        System.out.println(o2.items());                              // [pen, note, ink]
+        System.out.println(o.equals(new Order("kim", List.of("pen", "note")))); // true (내용이 같음)
+
+        try {                                                        // null 리스트
+            new Order("kim", null);                                  // 목록 없음
+        } catch (IllegalArgumentException e) {                      // 잡으면
+            System.out.println("Error: " + e.getMessage());         // Error: items is null
+        }
+        try {                                                        // null 원소
+            new Order("kim", Arrays.asList("a", null));              // null이 섞임 (List.copyOf의 NPE가 아니라 이 예외여야 함)
+        } catch (IllegalArgumentException e) {                      // 잡으면
+            System.out.println("Error: " + e.getMessage());         // Error: null item
+        }
+        try {                                                        // null 물건 추가
+            o.add(null);                                             // 추가하는 물건이 null
+        } catch (IllegalArgumentException e) {                      // 잡으면
+            System.out.println("Error: " + e.getMessage());         // Error: null item
+        }
+        try {                                                        // 공백 고객 이름
+            new Order(" ", List.of());                               // 공백뿐
+        } catch (IllegalArgumentException e) {                      // 잡으면
+            System.out.println("Error: " + e.getMessage());         // Error: customer is blank
         }
     }
 }
